@@ -1,0 +1,1357 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps Control Center</title>
+
+<style>
+:root {
+    --bg: #0b1120;
+    --panel: #111c30;
+    --panel2: #17243a;
+    --border: #263650;
+    --text: #e8eef8;
+    --muted: #8495ad;
+    --blue: #5798ff;
+    --green: #28d69a;
+    --red: #ff647c;
+    --yellow: #f4bd55;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
+    min-height: 100vh;
+}
+
+button {
+    cursor: pointer;
+    font: inherit;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 245px;
+    background: #0e192b;
+    border-right: 1px solid var(--border);
+    padding: 25px 16px;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px 30px;
+}
+
+.brand-icon {
+    background: linear-gradient(135deg, #438bff, #805cff);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.brand h2 {
+    font-size: 16px;
+    letter-spacing: .3px;
+}
+
+.brand small {
+    display: block;
+    color: var(--muted);
+    margin-top: 4px;
+    font-size: 10px;
+}
+
+.nav-label {
+    color: #667b98;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    padding: 18px 12px 10px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px;
+    color: #91a2ba;
+    text-decoration: none;
+    border-radius: 9px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    transition: .2s;
+    cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #1d3455;
+    color: white;
+}
+
+.nav-item.active {
+    border-left: 3px solid var(--blue);
+}
+
+.nav-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.sidebar-bottom {
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+    padding: 20px 10px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+/* MAIN CONTENT */
+
+.main {
+    margin-left: 245px;
+    width: calc(100% - 245px);
+    padding: 28px 34px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 32px;
+}
+
+.topbar h1 {
+    font-size: 23px;
+}
+
+.topbar p {
+    color: var(--muted);
+    margin-top: 7px;
+    font-size: 12px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.environment {
+    border: 1px solid #276b57;
+    background: #10392f;
+    color: var(--green);
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.refresh {
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--panel);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+}
+
+.refresh:hover {
+    background: var(--panel2);
+}
+
+.avatar {
+    background: #324b76;
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 12px;
+}
+
+/* SECTIONS */
+
+.page-section {
+    display: none;
+    animation: fade .3s ease;
+}
+
+.page-section.active {
+    display: block;
+}
+
+@keyframes fade {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    font-size: 16px;
+}
+
+.section-heading span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* STATUS */
+
+.status-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #102c2a;
+    border: 1px solid #205247;
+    padding: 14px 17px;
+    border-radius: 9px;
+    margin-bottom: 23px;
+    font-size: 12px;
+    color: var(--green);
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 10px #28d69a;
+}
+
+/* METRIC CARDS */
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 24px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 19px;
+}
+
+.metric-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.metric-title {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.metric-icon {
+    background: #1e3453;
+    color: var(--blue);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+}
+
+.metric-value {
+    font-size: 27px;
+    font-weight: 700;
+    margin: 15px 0 9px;
+}
+
+.metric-change {
+    font-size: 10px;
+    color: var(--green);
+}
+
+.metric-change.warning {
+    color: var(--yellow);
+}
+
+/* CHARTS */
+
+.grid-two {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 18px;
+    margin-bottom: 23px;
+}
+
+.chart-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.chart-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.chart-title h3 {
+    font-size: 13px;
+}
+
+.chart-title span {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.chart {
+    width: 100%;
+    height: 190px;
+}
+
+.chart svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.chart-label {
+    fill: #8495ad;
+    font-size: 10px;
+}
+
+.chart-grid {
+    stroke: #263650;
+    stroke-dasharray: 4 5;
+}
+
+.cpu-line {
+    fill: none;
+    stroke: #5798ff;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+}
+
+.memory-line {
+    fill: none;
+    stroke: #28d69a;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+}
+
+/* RESOURCE BARS */
+
+.resource {
+    margin-bottom: 23px;
+}
+
+.resource-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-bottom: 9px;
+}
+
+.resource-info span:last-child {
+    color: var(--muted);
+}
+
+.progress {
+    height: 7px;
+    background: #27364e;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 10px;
+}
+
+.blue-fill { background: var(--blue); }
+.green-fill { background: var(--green); }
+.yellow-fill { background: var(--yellow); }
+
+/* PIPELINE */
+
+.pipeline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+.stage {
+    flex: 1;
+    text-align: center;
+    padding: 17px 7px;
+    background: #15243a;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    min-width: 0;
+}
+
+.stage-icon {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.stage h4 {
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.stage small {
+    color: var(--green);
+    font-size: 9px;
+}
+
+.pipeline-arrow {
+    color: #526783;
+    font-size: 16px;
+}
+
+.pipeline-note {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 14px;
+}
+
+/* TABLES */
+
+.table-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 23px;
+}
+
+.table-header {
+    padding: 19px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 570px;
+}
+
+th {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 14px 18px;
+    background: #142137;
+}
+
+td {
+    padding: 15px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: #c4d0e0;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+}
+
+.success {
+    background: #123c32;
+    color: var(--green);
+}
+
+.running {
+    background: #18365d;
+    color: #78adff;
+}
+
+.failed {
+    background: #48252f;
+    color: var(--red);
+}
+
+.stopped {
+    background: #343c4c;
+    color: #aab7c9;
+}
+
+/* ALERTS */
+
+.alert-list {
+    display: grid;
+    gap: 12px;
+}
+
+.alert {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    padding: 15px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.alert-icon {
+    font-size: 18px;
+}
+
+.alert h4 {
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.alert p {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* FOOTER */
+
+.footer {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    margin-top: 35px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1100px) {
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-two {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        width: 65px;
+        padding: 18px 8px;
+    }
+
+    .brand {
+        padding: 0 4px 25px;
+    }
+
+    .brand h2,
+    .brand small,
+    .nav-item span:not(.nav-icon),
+    .nav-label,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .nav-item {
+        justify-content: center;
+        padding: 13px 5px;
+    }
+
+    .main {
+        margin-left: 65px;
+        width: calc(100% - 65px);
+        padding: 20px 13px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .topbar h1 {
+        font-size: 17px;
+    }
+
+    .environment,
+    .avatar {
+        display: none;
+    }
+
+    .metrics {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .metric-value {
+        font-size: 21px;
+    }
+
+    .pipeline {
+        flex-wrap: wrap;
+    }
+
+    .stage {
+        flex-basis: 40%;
+    }
+
+    .pipeline-arrow {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+            <h2>OpsControl</h2>
+            <small>DEVOPS PLATFORM</small>
+        </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <a class="nav-item active" data-page="overview">
+        <span class="nav-icon">▦</span>
+        <span>Overview</span>
+    </a>
+
+    <a class="nav-item" data-page="pipeline">
+        <span class="nav-icon">⇄</span>
+        <span>CI/CD Pipeline</span>
+    </a>
+
+    <a class="nav-item" data-page="docker">
+        <span class="nav-icon">▣</span>
+        <span>Docker Management</span>
+    </a>
+
+    <div class="nav-label">INFRASTRUCTURE</div>
+
+    <a class="nav-item" data-page="infrastructure">
+        <span class="nav-icon">☁</span>
+        <span>Infrastructure</span>
+    </a>
+
+    <a class="nav-item" data-page="monitoring">
+        <span class="nav-icon">⌁</span>
+        <span>Monitoring</span>
+    </a>
+
+    <a class="nav-item" data-page="alerts">
+        <span class="nav-icon">♧</span>
+        <span>Alerts</span>
+    </a>
+
+    <div class="nav-label">SYSTEM</div>
+
+    <a class="nav-item" data-page="logs">
+        <span class="nav-icon">▤</span>
+        <span>Activity Logs</span>
+    </a>
+
+    <div class="sidebar-bottom">
+        OPSCONTROL PLATFORM<br>
+        Version 1.0.0<br>
+        Environment: Development
+    </div>
+
+</aside>
+
+<!-- MAIN -->
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1 id="pageTitle">Infrastructure Overview</h1>
+            <p>Monitor your DevOps environment from one place.</p>
+        </div>
+
+        <div class="top-actions">
+            <span class="environment">● DEVELOPMENT</span>
+            <button class="refresh" onclick="refreshDashboard()">↻ Refresh</button>
+            <div class="avatar">SK</div>
+        </div>
+    </header>
+
+    <!-- OVERVIEW -->
+
+    <section class="page-section active" id="overview">
+
+        <div class="status-line">
+            <span class="dot"></span>
+            All monitored systems are operational
+        </div>
+
+        <div class="section-heading">
+            <h2>Infrastructure Overview</h2>
+            <span>Illustrative sample data</span>
+        </div>
+
+        <div class="metrics">
+
+            <div class="card">
+                <div class="metric-top">
+                    <span class="metric-title">Total Deployments</span>
+                    <span class="metric-icon">⇧</span>
+                </div>
+                <div class="metric-value">128</div>
+                <span class="metric-change">↑ 12.5% this month</span>
+            </div>
+
+            <div class="card">
+                <div class="metric-top">
+                    <span class="metric-title">Build Success Rate</span>
+                    <span class="metric-icon">✓</span>
+                </div>
+                <div class="metric-value">96.8%</div>
+                <span class="metric-change">↑ 2.4% this week</span>
+            </div>
+
+            <div class="card">
+                <div class="metric-top">
+                    <span class="metric-title">Running Containers</span>
+                    <span class="metric-icon">▣</span>
+                </div>
+                <div class="metric-value">12</div>
+                <span class="metric-change">● 12 active instances</span>
+            </div>
+
+            <div class="card">
+                <div class="metric-top">
+                    <span class="metric-title">Active Alerts</span>
+                    <span class="metric-icon">♧</span>
+                </div>
+                <div class="metric-value">03</div>
+                <span class="metric-change warning">! Requires attention</span>
+            </div>
+
+        </div>
+
+        <div class="grid-two">
+
+            <div class="chart-card">
+                <div class="chart-title">
+                    <h3>Infrastructure Performance</h3>
+                    <span>LAST 24 HOURS</span>
+                </div>
+
+                <div class="chart">
+                    <svg viewBox="0 0 600 200" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#5798ff" stop-opacity=".3"/>
+                                <stop offset="100%" stop-color="#5798ff" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+
+                        <g class="chart-grid">
+                            <line x1="35" y1="20" x2="590" y2="20"/>
+                            <line x1="35" y1="65" x2="590" y2="65"/>
+                            <line x1="35" y1="110" x2="590" y2="110"/>
+                            <line x1="35" y1="155" x2="590" y2="155"/>
+                        </g>
+
+                        <path d="M35 130 L95 112 L155 125 L215 80 L275 95 L335 55 L395 77 L455 48 L515 68 L590 35 L590 175 L35 175 Z"
+                        fill="url(#area)"/>
+
+                        <path class="cpu-line"
+                        d="M35 130 L95 112 L155 125 L215 80 L275 95 L335 55 L395 77 L455 48 L515 68 L590 35"/>
+
+                        <path class="memory-line"
+                        d="M35 145 L95 140 L155 125 L215 130 L275 110 L335 115 L395 100 L455 105 L515 90 L590 95"/>
+
+                        <g class="chart-label">
+                            <text x="35" y="195">00:00</text>
+                            <text x="170" y="195">06:00</text>
+                            <text x="305" y="195">12:00</text>
+                            <text x="440" y="195">18:00</text>
+                            <text x="550" y="195">24:00</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <div style="display:flex;gap:20px;font-size:10px;color:#8495ad">
+                    <span style="color:#5798ff">● CPU Usage</span>
+                    <span style="color:#28d69a">● Memory Usage</span>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">
+                    <h3>Resource Utilization</h3>
+                    <span>LIVE VIEW (DEMO)</span>
+                </div>
+
+                <div class="resource">
+                    <div class="resource-info">
+                        <span>CPU Usage</span><span>64%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill blue-fill" style="width:64%"></div>
+                    </div>
+                </div>
+
+                <div class="resource">
+                    <div class="resource-info">
+                        <span>Memory Usage</span><span>72%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill green-fill" style="width:72%"></div>
+                    </div>
+                </div>
+
+                <div class="resource">
+                    <div class="resource-info">
+                        <span>Disk Usage</span><span>48%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill yellow-fill" style="width:48%"></div>
+                    </div>
+                </div>
+
+                <div class="resource">
+                    <div class="resource-info">
+                        <span>Network Utilization</span><span>35%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill blue-fill" style="width:35%"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">
+                <h3>Recent Deployment Activity</h3>
+                <span>LAST 5 DEPLOYMENTS</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DEPLOYMENT ID</th>
+                            <th>APPLICATION</th>
+                            <th>BRANCH</th>
+                            <th>ENVIRONMENT</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#DEP-128</td>
+                            <td>web-application</td>
+                            <td>main</td>
+                            <td>Development</td>
+                            <td><span class="status-badge success">Success</span></td>
+                        </tr>
+                        <tr>
+                            <td>#DEP-127</td>
+                            <td>payment-service</td>
+                            <td>release</td>
+                            <td>Staging</td>
+                            <td><span class="status-badge success">Success</span></td>
+                        </tr>
+                        <tr>
+                            <td>#DEP-126</td>
+                            <td>api-service</td>
+                            <td>develop</td>
+                            <td>Development</td>
+                            <td><span class="status-badge failed">Failed</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- PIPELINE -->
+
+    <section class="page-section" id="pipeline">
+
+        <div class="section-heading">
+            <h2>CI/CD Pipeline</h2>
+            <span>Jenkins integration: Pending</span>
+        </div>
+
+        <div class="metrics">
+            <div class="card">
+                <div class="metric-title">Total Builds</div>
+                <div class="metric-value">248</div>
+                <span class="metric-change">All pipeline runs</span>
+            </div>
+            <div class="card">
+                <div class="metric-title">Successful Builds</div>
+                <div class="metric-value green">240</div>
+                <span class="metric-change">96.8% success</span>
+            </div>
+            <div class="card">
+                <div class="metric-title">Failed Builds</div>
+                <div class="metric-value">08</div>
+                <span class="metric-change warning">Review failures</span>
+            </div>
+            <div class="card">
+                <div class="metric-title">Average Build Time</div>
+                <div class="metric-value">2m 34s</div>
+                <span class="metric-change">Sample duration</span>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">
+                <h3>Latest Pipeline Execution</h3>
+                <span class="status-badge success">SUCCESS</span>
+            </div>
+
+            <div class="pipeline">
+                <div class="stage">
+                    <div class="stage-icon">⌘</div>
+                    <h4>Checkout</h4>
+                    <small>✓ Completed</small>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="stage">
+                    <div class="stage-icon">⚙</div>
+                    <h4>Build</h4>
+                    <small>✓ Completed</small>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="stage">
+                    <div class="stage-icon">✓</div>
+                    <h4>Test</h4>
+                    <small>✓ Completed</small>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="stage">
+                    <div class="stage-icon">▣</div>
+                    <h4>Docker Build</h4>
+                    <small>✓ Completed</small>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="stage">
+                    <div class="stage-icon">🚀</div>
+                    <h4>Deploy</h4>
+                    <small>✓ Completed</small>
+                </div>
+            </div>
+
+            <p class="pipeline-note">
+                Demonstration pipeline only. Connect this view to Jenkins to display real build results.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- DOCKER -->
+
+    <section class="page-section" id="docker">
+
+        <div class="section-heading">
+            <h2>Docker Management</h2>
+            <span>Docker Engine integration: Pending</span>
+        </div>
+
+        <div class="metrics">
+            <div class="card">
+                <div class="metric-title">Running Containers</div>
+                <div class="metric-value green">12</div>
+            </div>
+            <div class="card">
+                <div class="metric-title">Stopped Containers</div>
+                <div class="metric-value">03</div>
+            </div>
+            <div class="card">
+                <div class="metric-title">Docker Images</div>
+                <div class="metric-value">18</div>
+            </div>
+            <div class="card">
+                <div class="metric-title">Total Containers</div>
+                <div class="metric-value">15</div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-header">Container Inventory</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>CONTAINER</th>
+                            <th>IMAGE</th>
+                            <th>PORT</th>
+                            <th>STATUS</th>
+                            <th>UPTIME</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>jenkins</td>
+                            <td>jenkins-custom:v1</td>
+                            <td>8080</td>
+                            <td><span class="status-badge running">Running</span></td>
+                            <td>6 hours</td>
+                        </tr>
+                        <tr>
+                            <td>prometheus</td>
+                            <td>prom/prometheus</td>
+                            <td>9090</td>
+                            <td><span class="status-badge running">Running</span></td>
+                            <td>5 hours</td>
+                        </tr>
+                        <tr>
+                            <td>grafana</td>
+                            <td>grafana/grafana</td>
+                            <td>3000</td>
+                            <td><span class="status-badge running">Running</span></td>
+                            <td>5 hours</td>
+                        </tr>
+                        <tr>
+                            <td>old-container</td>
+                            <td>nginx:latest</td>
+                            <td>8081</td>
+                            <td><span class="status-badge stopped">Stopped</span></td>
+                            <td>—</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p class="pipeline-note">
+            These are sample container records, not live Docker Engine data.
+        </p>
+
+    </section>
+
+    <!-- INFRASTRUCTURE -->
+
+    <section class="page-section" id="infrastructure">
+
+        <div class="section-heading">
+            <h2>Infrastructure Overview</h2>
+            <span>Development environment</span>
+        </div>
+
+        <div class="metrics">
+            <div class="card">
+                <div class="metric-title">Total Servers</div>
+                <div class="metric-value">04</div>
+            </div>
+            <div class="card">
+                <div class="metric-title">Healthy Servers</div>
+                <div class="metric-value green">04</div>
+            </div>
+            <div class="card">
+                <div class="metric-title">CPU Average</div>
+                <div class="metric-value">42%</div>
+            </div>
+            <div class="card">
+                <div class="metric-title">Memory Average</div>
+                <div class="metric-value">68%</div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-header">Infrastructure Inventory</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>SERVER</th>
+                            <th>ENVIRONMENT</th>
+                            <th>CPU</th>
+                            <th>MEMORY</th>
+                            <th>HEALTH</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>dev-server-01</td>
+                            <td>Development</td>
+                            <td>42%</td>
+                            <td>68%</td>
+                            <td><span class="status-badge success">Healthy</span></td>
+                        </tr>
+                        <tr>
+                            <td>staging-server-01</td>
+                            <td>Staging</td>
+                            <td>37%</td>
+                            <td>54%</td>
+                            <td><span class="status-badge success">Healthy</span></td>
+                        </tr>
+                        <tr>
+                            <td>monitoring-server</td>
+                            <td>Monitoring</td>
+                            <td>51%</td>
+                            <td>71%</td>
+                            <td><span class="status-badge success">Healthy</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- MONITORING -->
+
+    <section class="page-section" id="monitoring">
+
+        <div class="section-heading">
+            <h2>Monitoring & Observability</h2>
+            <span>Prometheus and Grafana integration: Pending</span>
+        </div>
+
+        <div class="grid-two">
+            <div class="chart-card">
+                <div class="chart-title">
+                    <h3>CPU Utilization</h3>
+                    <span>DEMO</span>
+                </div>
+                <div class="metric-value">64%</div>
+                <div class="progress">
+                    <div class="progress-fill blue-fill" style="width:64%"></div>
+                </div>
+                <p class="pipeline-note">Average CPU utilization across monitored instances.</p>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">
+                    <h3>Memory Utilization</h3>
+                    <span>DEMO</span>
+                </div>
+                <div class="metric-value">72%</div>
+                <div class="progress">
+                    <div class="progress-fill green-fill" style="width:72%"></div>
+                </div>
+                <p class="pipeline-note">Average memory utilization across monitored instances.</p>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3 style="font-size:13px;margin-bottom:15px">Monitoring Stack</h3>
+            <div class="alert-list">
+                <div class="alert">
+                    <div class="alert-icon">📈</div>
+                    <div>
+                        <h4>Prometheus</h4>
+                        <p>Metrics collection and time-series monitoring.</p>
+                    </div>
+                    <span class="status-badge running">Integration pending</span>
+                </div>
+                <div class="alert">
+                    <div class="alert-icon">📊</div>
+                    <div>
+                        <h4>Grafana</h4>
+                        <p>Metrics visualization and monitoring dashboards.</p>
+                    </div>
+                    <span class="status-badge running">Integration pending</span>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ALERTS -->
+
+    <section class="page-section" id="alerts">
+
+        <div class="section-heading">
+            <h2>System Alerts</h2>
+            <span>3 sample alerts</span>
+        </div>
+
+        <div class="alert-list">
+            <div class="alert">
+                <div class="alert-icon">🔴</div>
+                <div>
+                    <h4>High CPU Utilization</h4>
+                    <p>CPU usage exceeded the configured threshold. Review server resource consumption.</p>
+                    <p>Severity: Critical · Sample alert</p>
+                </div>
+            </div>
+
+            <div class="alert">
+                <div class="alert-icon">🟡</div>
+                <div>
+                    <h4>Memory Usage Warning</h4>
+                    <p>Memory utilization is approaching the configured warning threshold.</p>
+                    <p>Severity: Warning · Sample alert</p>
+                </div>
+            </div>
+
+            <div class="alert">
+                <div class="alert-icon">🔵</div>
+                <div>
+                    <h4>Deployment Completed</h4>
+                    <p>Latest application deployment completed successfully.</p>
+                    <p>Severity: Information · Sample event</p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- LOGS -->
+
+    <section class="page-section" id="logs">
+
+        <div class="section-heading">
+            <h2>Activity Logs</h2>
+            <span>Recent platform events</span>
+        </div>
+
+        <div class="table-card">
+            <div class="table-header">System Event History</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>TIME</th>
+                            <th>COMPONENT</th>
+                            <th>EVENT</th>
+                            <th>LEVEL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>10:42:15</td>
+                            <td>Jenkins</td>
+                            <td>Pipeline completed</td>
+                            <td><span class="status-badge success">INFO</span></td>
+                        </tr>
+                        <tr>
+                            <td>10:39:22</td>
+                            <td>Docker</td>
+                            <td>Container started</td>
+                            <td><span class="status-badge success">INFO</span></td>
+                        </tr>
+                        <tr>
+                            <td>10:35:09</td>
+                            <td>Prometheus</td>
+                            <td>Metrics collected</td>
+                            <td><span class="status-badge success">INFO</span></td>
+                        </tr>
+                        <tr>
+                            <td>10:30:41</td>
+                            <td>Application</td>
+                            <td>High CPU warning</td>
+                            <td><span class="status-badge failed">WARNING</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <footer class="footer">
+        <span>© 2026 OpsControl · DevOps Monitoring Platform</span>
+        <span>Frontend demonstration · Version 1.0.0</span>
+    </footer>
+
+</main>
+</div>
+
+<script>
+
+// SIDEBAR NAVIGATION
+
+const navItems = document.querySelectorAll(".nav-item");
+const sections = document.querySelectorAll(".page-section");
+
+const titles = {
+    overview: "Infrastructure Overview",
+    pipeline: "CI/CD Pipeline",
+    docker: "Docker Management",
+    infrastructure: "Infrastructure",
+    monitoring: "Monitoring & Observability",
+    alerts: "System Alerts",
+    logs: "Activity Logs"
+};
+
+navItems.forEach(item => {
+    item.addEventListener("click", () => {
+
+        const page = item.dataset.page;
+
+        navItems.forEach(nav => nav.classList.remove("active"));
+        sections.forEach(section => section.classList.remove("active"));
+
+        item.classList.add("active");
+        document.getElementById(page).classList.add("active");
+
+        document.getElementById("pageTitle").textContent = titles[page];
+    });
+});
+
+// REFRESH BUTTON
+
+function refreshDashboard() {
+    const button = document.querySelector(".refresh");
+
+    button.textContent = "↻ Refreshing...";
+    button.disabled = true;
+
+    setTimeout(() => {
+        button.textContent = "↻ Refresh";
+        button.disabled = false;
+    }, 800);
+}
+
+</script>
+
+</body>
+</html>
+
